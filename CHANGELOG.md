@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.5.13
+
+### Added
+
+- A symbol's text can show values from the template, like `{@email}`, so a sentence with a value in it is translated whole. Values are escaped like any other
+- A locale can translate a symbol by its name, like `de: { receipt_emailed: ... }`
+
 ## 1.5.12
 
 ### Changed
