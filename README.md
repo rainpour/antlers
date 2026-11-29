@@ -192,6 +192,26 @@ end
 
 - A string without a translation in the locale renders as itself
 - A symbol renders its value under `symbols`, which is then translated like any other string
+- A locale can translate a symbol by its name instead, which suits a whole sentence
+
+A symbol's text can read the template, with expressions like `{@email}` evaluated where the symbol is rendered, so a
+sentence with a value in it is translated whole, rather than in pieces around it:
+```ruby
+Antlers::Translations.load({
+  symbols: { receipt_emailed: "We've emailed a receipt to {@email}" },
+  de: { receipt_emailed: 'Wir haben eine Quittung an {@email} gesendet' }
+})
+
+ast = Antlers.ast(template: '<p>{:receipt_emailed}</p>')
+
+Antlers::Translations.with_locale(:de) do
+  Antlers.render(ast:, current_binding: binding) # With @email set
+  # => "<p>Wir haben eine Quittung an amy@example.com gesendet</p>"
+end
+```
+
+Each expression is escaped as it would be in the template, and so is the text around it, unless the symbol is rendered
+raw.
 
 ## Full Examples
 

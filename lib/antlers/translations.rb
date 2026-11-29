@@ -46,10 +46,14 @@ module Antlers
     end
 
     # A string translates to the locale's mapping for it, or stays the same when there isn't one.
-    # A symbol renders its value under "symbols", which is then translated like any other string.
+    # A symbol renders the locale's mapping for its name, like "de: { receipt_emailed: ... }", or else its value under
+    # "symbols", which is then translated like any other string.
     def translate(value, locale: self.locale)
       if value.is_a?(Symbol)
         name = value.to_s
+        translated = translations.dig(locale.to_s, name) if locale
+        return translated if translated
+
         value = translations.dig(SYMBOLS, name) || name
       end
 

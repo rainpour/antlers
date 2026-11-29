@@ -10,6 +10,9 @@ module Antlers
   class VarNode < LeafNode
     include Variables
 
+    # An expression in a symbol's text, like {@email} in "We've emailed a receipt to {@email}".
+    PLACEHOLDER = /(\{[^{}]+\})/
+
     attr_reader :value
 
     def initialize(value:, name: :var, raw: false)
@@ -18,13 +21,27 @@ module Antlers
       @value = value
       @raw = raw
       @translatable = Queries.translatable?(value.strip)
+      @symbol = value.strip.start_with?(':')
     end
 
     def render(current_binding: nil, parent_binding: nil, slot_node: nil, context: {})
       return evaluate(value: @value, current_binding:, escape: !@raw).to_s unless @translatable
 
-      result = Translations.translate(result(value: @value, current_binding:))
-      (@raw ? result : CGI.escapeHTML(result.to_s)).to_s
+      result = Translations.translate(result(value: @value, current_binding:)).to_s
+      return interpolate(result, current_binding:) if @symbol
+
+      @raw ? result : CGI.escapeHTML(result)
+    end
+
+    # A symbol's text with each expression in it, like {@email}, read in the template's scope and escaped as it would be
+    # in the template, and the text around them escaped too.
+    def interpolate(text, current_binding:)
+      text.split(PLACEHOLDER).map do |part|
+        next evaluate(value: part[1..-2].strip, current_binding:, escape: !@raw).to_s if part.match?(/\A#{PLACEHOLDER}\z/)
+        next part if @raw
+
+        CGI.escapeHTML(part)
+      end.join
     end
 
     # A translated string or symbol renders itself, as it reads the locale as it renders.

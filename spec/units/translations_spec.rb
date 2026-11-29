@@ -88,6 +88,42 @@ RSpec.describe Antlers::Translations do
       expect(translations.with_locale(:es) { render('<p>{"Hello"}</p>') }).to eq('<p>&lt;b&gt;Hola&lt;/b&gt;</p>')
     end
 
+    context 'with a symbol whose text reads the template' do
+      let(:receipt_class) do
+        Class.new do
+          def initialize = @email = 'amy@example.com'
+          def items = %w[rye <spelt>]
+          def instance_binding = binding
+        end
+      end
+
+      before do
+        translations.load({ symbols: { receipt_emailed: "We've emailed a receipt to {@email} & more", each: 'Bake {item}' },
+                            de: { receipt_emailed: 'Wir haben eine Quittung an {@email} gesendet' } })
+      end
+
+      it 'reads each expression in the template, escaping it and the text around it' do
+        current_binding = receipt_class.new.instance_binding
+
+        expect(render('<p>{:receipt_emailed}</p>', current_binding:))
+          .to eq('<p>We&#39;ve emailed a receipt to amy@example.com &amp; more</p>')
+      end
+
+      it "translates it by its name in the visitor's locale" do
+        current_binding = receipt_class.new.instance_binding
+
+        expect(translations.with_locale(:de) { render('<p>{:receipt_emailed}</p>', current_binding:) })
+          .to eq('<p>Wir haben eine Quittung an amy@example.com gesendet</p>')
+      end
+
+      it "reads a for's value, escaping it" do
+        current_binding = receipt_class.new.instance_binding
+
+        expect(render('<{ for: item in: items }><p>{:each}</p><{ :for }>', current_binding:))
+          .to eq('<p>Bake rye</p><p>Bake &lt;spelt&gt;</p>')
+      end
+    end
+
     it "doesn't translate the value of a method" do
       current_binding = binding_class.new.instance_binding
 
