@@ -45,6 +45,12 @@ module Antlers
       self.locale = previous
     end
 
+    # Which of these languages a locale reads, like de for de or de-AT, or else the first as the template's own.
+    def choose(languages, locale: self.locale)
+      locale = locale.to_s
+      languages.find { it.casecmp?(locale) } || languages.find { it.casecmp?(locale.split('-').first) } || languages.first
+    end
+
     # A string translates to the locale's mapping for it, or stays the same when there isn't one.
     # A symbol renders the locale's mapping for its name, like "de: { receipt_emailed: ... }", or else its value under
     # "symbols", which is then translated like any other string.

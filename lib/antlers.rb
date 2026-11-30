@@ -9,7 +9,7 @@ require_relative 'antlers/translations'
 module Antlers
   module_function
 
-  DEFAULT_ELEMENTS = %i[root html form for if solo slot yield var].freeze
+  DEFAULT_ELEMENTS = %i[root html form for if translation solo slot yield var].freeze
 
   def ast(template:, namespace: nil, elements: Elements[*DEFAULT_ELEMENTS])
     sequence = Lexer.new(lexeme_types: elements[:lexeme]).parse(template:)

@@ -70,6 +70,22 @@ module Antlers
       end
     end
 
+    plug(:translation) do
+      plug(:lexeme) do
+        lazy do
+          require_relative '../lexemes/translation_lexeme'
+          TranslationLexeme
+        end
+      end
+
+      plug(:node) do
+        lazy do
+          require_relative '../nodes/translation_node'
+          TranslationNode
+        end
+      end
+    end
+
     plug(:solo) do
       plug(:lexeme) do
         lazy do
