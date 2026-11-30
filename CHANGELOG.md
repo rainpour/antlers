@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.6.0
+
+### Added
+
+- Translation blocks for writing that reads better whole in each language than as separate strings, like a card's text. Each `<{ translation: 'de' }>` starts the next language, like an elsif, and one `<{ :translation }>` closes them all. The visitor's locale renders, or its language for a region like `de-AT`, or else the first, which is the template's own language. Translations don't nest
+- `<{ else: }>` in an `<{ if: }>` starts what shows when its value is false
+- A node can divide on a segment, starting its next part rather than nesting another inside it, which translation blocks do for each language
+- `Translations.choose(languages)` gives which of some languages the current locale reads
+
 ## 1.5.13
 
 ### Added
