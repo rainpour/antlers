@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative '../antlers/component_cache'
 require_relative '../antlers/keywords'
 require_relative '../interfaces/leaf_node'
 require_relative '../modules/namespace'
@@ -30,13 +31,9 @@ module Antlers
       klass = node_class || raise(NameError, "uninitialized constant #{@name}")
       event = possible_render_event(props:, current_binding:)
 
-      # Initialize and render each get the props they take, and the event if they take it.
+      # Initialize and render each get the props they take and the event if they take it. A cached component skips both.
       record_render(klass) do
-        keywords = props.merge(event:)
-        instance = klass.new(**Keywords.accepted(klass.instance_method(:initialize), keywords))
-        next instance.render_template(event:, parent_binding:, props:, context:) if klass.respond_to?(:template) && klass.template
-
-        instance.render(**Keywords.accepted(instance.method(:render), keywords))
+        ComponentCache.fetch(klass, props) { render_component(klass:, props:, event:, parent_binding:, context:) }
       end
     end
 
@@ -62,6 +59,14 @@ module Antlers
     end
 
     private
+
+    def render_component(klass:, props:, event:, parent_binding:, context:)
+      keywords = props.merge(event:)
+      instance = klass.new(**Keywords.accepted(klass.instance_method(:initialize), keywords))
+      return instance.render_template(event:, parent_binding:, props:, context:) if klass.respond_to?(:template) && klass.template
+
+      instance.render(**Keywords.accepted(instance.method(:render), keywords))
+    end
 
     def node_class
       class_constant(namespace: @namespace&.split('::') || [], name: @name)

@@ -17,6 +17,8 @@ module Antlers
       @translations = (translations || {}).to_h do |locale, mappings|
         [locale.to_s, (mappings || {}).to_h { |source, translation| [source.to_s, translation.to_s] }.freeze]
       end.freeze
+      # Components kept with the old text render again.
+      ComponentCache.clear if defined?(ComponentCache)
     end
 
     def translations

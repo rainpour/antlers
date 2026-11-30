@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative 'antlers/component_cache'
 require_relative 'antlers/elements'
 require_relative 'antlers/keywords'
 require_relative 'antlers/lexer'

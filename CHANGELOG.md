@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- `Antlers::ComponentCache` keeps what a component rendered for a while. A component class with `cache_seconds` is made and rendered once for each set of props, locale and context. Later renders reuse its HTML until its time is up. An app sets the context for each request with `ComponentCache.with_context`, like the site it came to.
+- `ComponentCache.skip!` stops every component rendering now from being kept, for something one visitor should see. Loading translations clears the cache.
+
 ## 1.6.0
 
 ### Added
