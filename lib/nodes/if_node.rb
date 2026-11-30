@@ -5,34 +5,49 @@ require_relative '../modules/props'
 require_relative '../modules/variables'
 
 module Antlers
+  # Shows its children when its value is true, like <{ if: @user }> ... <{ :if }>. An <{ else: }> in it starts what
+  # shows when it's false instead.
   class IfNode < BranchNode
     include Props
     include Variables
 
     DEF_KEY = :if_def
     END_KEY = :if_end
+    ELSE_KEY = :if_else
 
     def initialize(name:, value:, props: [], children: [])
       super(name:, props:, children:)
 
       @value = value
+      @shown = @children
+      @otherwise = nil
+    end
+
+    # An <{ else: }> starts what shows when it's false, rather than opening anything.
+    def divider?(segment)
+      segment.is_a?(Hash) && segment.key?(ELSE_KEY)
+    end
+
+    def divide(_segment)
+      raise Parser::ParserError, 'An if has one else at most' if @otherwise
+
+      @children = @otherwise = []
     end
 
     def render(current_binding: nil, parent_binding: nil, slot_node: nil, context: {})
-      output = +''
+      children = @shown
+      children = @otherwise || [] unless shown?(evaluate(value: @value, current_binding:, escape: false))
 
-      if shown?(evaluate(value: @value, current_binding:, escape: false))
-        @children.each do |child|
-          output << (child.render(current_binding:, parent_binding:, slot_node:, context:) || '')
-        end
-      end
-
-      output
+      children.map { |child| child.render(current_binding:, parent_binding:, slot_node:, context:) || '' }.join
     end
 
     def compile(compiler)
       compiler.emit("if Antlers::Compiler::Runtime.shown?(#{compiler.expression(@value)})")
-      @children.each { it.compile(compiler) }
+      @shown.each { it.compile(compiler) }
+      if @otherwise
+        compiler.emit('else')
+        @otherwise.each { it.compile(compiler) }
+      end
       compiler.emit('end')
     end
 
