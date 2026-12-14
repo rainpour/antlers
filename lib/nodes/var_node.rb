@@ -30,6 +30,14 @@ module Antlers
       return Attribute.html(@attribute, result(value: @value, current_binding:)) if @attribute && !@translatable
       return evaluate(value: @value, current_binding:, escape: !@raw).to_s unless @translatable
 
+      text = translated(current_binding:)
+      return %( #{@attribute}="#{text}") if @attribute
+
+      text
+    end
+
+    # The string or symbol in the locale with its expressions filled in and escaped unless raw.
+    def translated(current_binding:)
       result = Translations.translate(result(value: @value, current_binding:)).to_s
       return interpolate(result, current_binding:) if @symbol || result.match?(PLACEHOLDER)
 
