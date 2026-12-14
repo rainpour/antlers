@@ -10,7 +10,9 @@ module Antlers
     OUTSIDE_QUOTES = /(?=(?:[^'"]|'[^']*'|"[^"]*")*\z)/
     PROPS = /(=)#{OUTSIDE_QUOTES}|\s+#{OUTSIDE_QUOTES}/
     DELIMITERS = /(#{Regexp.union('<{', '}>')})/
-    VAR_DELIMITERS = /(#{Regexp.union('<{', '}>', '{', '}')})/
+    # A string with a variable in it, like {"How {@domain} answers bots"}, is kept whole so it translates as one.
+    STRING_WITH_VARIABLES = /\{"[^"]*\{[^"]*"\}/
+    VAR_DELIMITERS = /(#{STRING_WITH_VARIABLES}|#{Regexp.union('<{', '}>', '{', '}')})/
     # Keywords are compiled once for each set of lexemes, as a lexer's made for each template.
     KEYWORDS = Hash.new { |keywords, words| keywords[words] = /(?<!\S)(#{Regexp.union(words)})(?!\S)#{OUTSIDE_QUOTES}/ }
     # The start of an attribute whose whole value is a variable, like ' disabled="' in <input disabled="{@locked}">.
@@ -35,7 +37,10 @@ module Antlers
       segments = template.strip.split(@delimiters)
 
       until segments[@cursor].nil?
-        if (segment = antlers_segment(segments:))
+        if @var_lexeme && segments[@cursor].match?(/\A#{STRING_WITH_VARIABLES}\z/)
+          sequence << @var_lexeme.lexeme(segment: segments[@cursor][1..-2], raw: false)
+          @cursor += 1
+        elsif (segment = antlers_segment(segments:))
           sequence << antlers_lexeme(segment:, segments:)
           # Skipping: ['{', 'expression', '}']
           # Skipping: ['<{', 'name + props + keywords', '}>']

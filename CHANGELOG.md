@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- A string can hold expressions like `{"How {@domain} answers bots"}`. It's translated by its whole text and then filled in, so another language can put the value where its own grammar needs it. Each value is escaped.
+
 ## 1.8.0
 
 ### Changed

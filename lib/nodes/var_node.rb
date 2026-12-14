@@ -11,7 +11,7 @@ module Antlers
   class VarNode < LeafNode
     include Variables
 
-    # An expression in a symbol's text, like {@email} in "We've emailed a receipt to {@email}".
+    # An expression in a symbol's or a string's text, like {@email} in "We've emailed a receipt to {@email}".
     PLACEHOLDER = /(\{[^{}]+\})/
 
     attr_reader :value
@@ -31,7 +31,7 @@ module Antlers
       return evaluate(value: @value, current_binding:, escape: !@raw).to_s unless @translatable
 
       result = Translations.translate(result(value: @value, current_binding:)).to_s
-      return interpolate(result, current_binding:) if @symbol
+      return interpolate(result, current_binding:) if @symbol || result.match?(PLACEHOLDER)
 
       @raw ? result : CGI.escapeHTML(result)
     end

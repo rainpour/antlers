@@ -224,6 +224,13 @@ end
 Each expression is escaped as it would be in the template, and so is the text around it, unless the symbol is rendered
 raw.
 
+A string can hold expressions too. It's translated by its whole text and then filled in:
+```ruby
+Antlers::Translations.load({ de: { 'How {@domain} answers bots' => 'Wie {@domain} auf Bots antwortet' } })
+ast = Antlers.ast(template: '<h3>{"How {@domain} answers bots"}</h3>')
+# With @domain set and the locale de: "<h3>Wie shop.example auf Bots antwortet</h3>"
+```
+
 ## Full Examples
 
 ### Slot
