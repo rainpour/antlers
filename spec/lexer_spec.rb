@@ -107,7 +107,7 @@ RSpec.describe Antlers::Lexer do
 
         let(:sequence) do
           [
-            '<div class="', { var: '@mock_var' }, "\">\n  ",
+            '<div', { var: '@mock_var', attribute: 'class' }, ">\n  ",
               { solo: 'SoloNode', props: { prop_with_val: 'mock_val', prop_without_val: nil } },
             "\n</div>"
           ]

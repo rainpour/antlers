@@ -3,6 +3,7 @@
 require 'cgi/escape'
 require_relative '../modules/variables'
 require_relative '../support/queries'
+require_relative '../support/attribute'
 
 module Antlers
   # Compiles a template's nodes into one Ruby lambda, once, so a render runs plain Ruby rather than walking the nodes
@@ -125,6 +126,11 @@ module Antlers
     def output(text, raw: false)
       value = "(#{expression(text)}).to_s"
       emit("out << #{raw ? value : "CGI.escapeHTML(#{value})"}")
+    end
+
+    # An attribute whose whole value is the expression. It's left out when the value is nil or false.
+    def attribute(name, text)
+      emit("out << Antlers::Attribute.html(#{name.inspect}, #{expression(text)})")
     end
 
     private

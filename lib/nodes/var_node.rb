@@ -5,6 +5,7 @@ require_relative '../interfaces/leaf_node'
 require_relative '../modules/variables'
 require_relative '../antlers/translations'
 require_relative '../support/queries'
+require_relative '../support/attribute'
 
 module Antlers
   class VarNode < LeafNode
@@ -15,16 +16,18 @@ module Antlers
 
     attr_reader :value
 
-    def initialize(value:, name: :var, raw: false)
+    def initialize(value:, name: :var, raw: false, attribute: nil)
       super(name:)
 
       @value = value
       @raw = raw
+      @attribute = attribute
       @translatable = Queries.translatable?(value.strip)
       @symbol = value.strip.start_with?(':')
     end
 
     def render(current_binding: nil, parent_binding: nil, slot_node: nil, context: {})
+      return Attribute.html(@attribute, result(value: @value, current_binding:)) if @attribute && !@translatable
       return evaluate(value: @value, current_binding:, escape: !@raw).to_s unless @translatable
 
       result = Translations.translate(result(value: @value, current_binding:)).to_s
@@ -47,6 +50,7 @@ module Antlers
     # A translated string or symbol renders itself, as it reads the locale as it renders.
     def compile(compiler)
       return super if @translatable
+      return compiler.attribute(@attribute, @value) if @attribute
 
       compiler.output(@value, raw: @raw)
     end
@@ -57,7 +61,7 @@ module Antlers
       end
 
       def build(segment:, **)
-        new(value: segment[:var] || segment[:raw_var], raw: !segment[:raw_var].nil?)
+        new(value: segment[:var] || segment[:raw_var], raw: !segment[:raw_var].nil?, attribute: segment[:attribute])
       end
     end
   end

@@ -18,6 +18,17 @@ end
 ```
 ℹ️ See [Variables API](#api).
 
+**Attributes:**
+
+An attribute whose whole value is a variable is left out when the variable is nil or false. True writes the attribute on its own:
+```ruby
+@locked = false
+<input type="checkbox" checked="{@on}" disabled="{@locked}">
+# With @on true: <input type="checkbox" checked>
+```
+
+An empty string is still written, like `alt=""`. A value mixed with text, like `class="card {@kind}"`, is written as it is.
+
 ### Components
 
 Render a class named `UserNode` with:

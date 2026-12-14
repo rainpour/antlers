@@ -13,6 +13,8 @@ module Antlers
     VAR_DELIMITERS = /(#{Regexp.union('<{', '}>', '{', '}')})/
     # Keywords are compiled once for each set of lexemes, as a lexer's made for each template.
     KEYWORDS = Hash.new { |keywords, words| keywords[words] = /(?<!\S)(#{Regexp.union(words)})(?!\S)#{OUTSIDE_QUOTES}/ }
+    # The start of an attribute whose whole value is a variable, like ' disabled="' in <input disabled="{@locked}">.
+    ATTRIBUTE_START = /\s([a-zA-Z_:][-\w:.]*)="\z/
 
     def initialize(lexeme_types:)
       @lexeme_types = lexeme_types.to_a
@@ -45,10 +47,29 @@ module Antlers
         end
       end
 
-      sequence
+      fold_attributes(sequence)
     end
 
     private
+
+    # Turns name="{var}" into one attribute so it can be left out when the variable is nil or false.
+    def fold_attributes(sequence)
+      sequence.each_index do |index|
+        before, variable, after = sequence[index, 3]
+        name = whole_value?(variable, after) && before.is_a?(String) && before[ATTRIBUTE_START, 1]
+        next unless name
+
+        variable[:attribute] = name
+        sequence[index] = before.sub(ATTRIBUTE_START, '')
+        sequence[index + 2] = after.delete_prefix('"')
+      end
+      sequence.reject { it.is_a?(String) && it.empty? }
+    end
+
+    # A variable that fills an attribute's quotes, so the text after it starts with the closing quote.
+    def whole_value?(variable, after)
+      variable.is_a?(Hash) && variable[:var] && after.is_a?(String) && after.start_with?('"')
+    end
 
     def antlers_segment(segments:)
       next_segment = segments[@cursor + 1]
